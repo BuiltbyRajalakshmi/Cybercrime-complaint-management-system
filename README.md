@@ -1,59 +1,166 @@
-# Cyber Crime Complaint Management System
-Java (Swing + JDBC) + MySQL — built to run inside Eclipse.
+# 🛡️ Cyber Crime Complaint Management System
 
-## Roles
-- **Citizen** – self-registers, files complaints, tracks status and investigation history.
-- **Investigator** – created only by Admin, views complaints assigned to them, updates status and adds remarks.
-- **Admin** – views/manages all complaints, assigns investigators, creates investigator accounts, sees a status dashboard.
+A desktop application for filing, assigning, and tracking cyber crime complaints, built with **Java Swing**, **JDBC**, and **MySQL**. It supports three roles — Citizen, Investigator, and Admin — and keeps a permanent audit trail of every status change.
 
-## Folder structure
+![Java](https://img.shields.io/badge/Java-8%2B-orange?logo=openjdk)
+![MySQL](https://img.shields.io/badge/MySQL-5.7%2B%20%7C%208.x-blue?logo=mysql&logoColor=white)
+![UI](https://img.shields.io/badge/UI-Swing-lightgrey)
+
+---
+
+## ✨ Features
+
+| Role | What they can do |
+|------|------------------|
+| **Citizen** | Self-register, log in, file complaints, track status, view the full investigation history |
+| **Investigator** | See only complaints assigned to them, update status, add mandatory remarks |
+| **Admin** | View all complaints, assign investigators, create investigator accounts, see a live status dashboard |
+
+**Supported complaint types:** Phishing, Online Financial Fraud, Identity Theft, Hacking / Unauthorized Access, Cyberbullying / Harassment, Ransomware, Social Media Impersonation, Online Job Fraud, Data Breach, Other.
+
+**Complaint lifecycle:** `PENDING → ASSIGNED → UNDER_INVESTIGATION → RESOLVED / CLOSED / REJECTED`
+
+---
+
+## 🧰 Tech Stack
+
+- **Language:** Java (Swing for the UI)
+- **Database:** MySQL 5.7+ / 8.x
+- **Connectivity:** JDBC with MySQL Connector/J
+- **IDE:** Eclipse (any Java IDE works)
+
+---
+
+## 📁 Project Structure
+
 ```
 CyberCrimeComplaintSystem/
- ├─ database/schema.sql        <- run this in MySQL first
- ├─ lib/                       <- put mysql-connector-j-x.x.x.jar here
- └─ src/com/cybercrime/
-     ├─ Main.java
-     ├─ model/                 (User, Complaint, ComplaintUpdate, enums)
-     ├─ dao/                   (UserDAO, ComplaintDAO – all SQL lives here)
-     ├─ util/                  (DBConnection, PasswordUtil)
-     └─ ui/                    (Swing screens: Login, Register, Citizen/Admin/Investigator dashboards, dialogs)
+├── database/
+│   └── schema.sql                 # Creates DB, tables, and seed accounts
+├── lib/                           # Place mysql-connector-j jar here
+└── src/com/cybercrime/
+    ├── Main.java                  # Application entry point
+    ├── model/                     # User, Complaint, ComplaintUpdate, Role, ComplaintStatus, Priority
+    ├── dao/                       # UserDAO, ComplaintDAO (all SQL lives here)
+    ├── util/                      # DBConnection, PasswordUtil
+    └── ui/                        # Login, Register, Citizen/Admin/Investigator dashboards, dialogs
 ```
 
-## Step 1 — Create the database
-1. Open MySQL Workbench (or the `mysql` command line) and make sure your MySQL server is running.
-2. Run the whole script in `database/schema.sql`. It will:
-   - Create the `cybercrime_db` database
-   - Create the `users`, `complaints`, and `complaint_updates` tables
-   - Insert a default **Admin** login: `admin@cybercell.gov.in` / `Admin@123`
-   - Insert a sample **Investigator** login: `investigator@cybercell.gov.in` / `Invest@123`
+---
 
-## Step 2 — Download the MySQL JDBC driver
-1. Download `mysql-connector-j-9.x.x.jar` (also called "MySQL Connector/J") from the official MySQL site.
-2. Put the jar file inside the `lib/` folder of this project.
+## 🚀 Getting Started
 
-## Step 3 — Import into Eclipse
-1. Eclipse → File → New → Java Project → name it `CyberCrimeComplaintSystem`, untick "use default location" and point it at this folder (or just copy the `src` folder's contents into a new project's `src` folder).
-2. Right-click the project → Build Path → Configure Build Path → Libraries → Add JARs / Add External JARs → select the mysql-connector jar from `lib/`.
-3. Open `src/com/cybercrime/util/DBConnection.java` and edit these three lines to match your local MySQL setup:
-   ```java
-   private static final String DB_URL = "jdbc:mysql://localhost:3306/cybercrime_db?useSSL=false&serverTimezone=UTC";
-   private static final String DB_USER = "root";
-   private static final String DB_PASSWORD = "your_mysql_password";
-   ```
-4. Right-click `Main.java` → Run As → Java Application.
+### Prerequisites
+- JDK 8 or later
+- MySQL Server (5.7+ or 8.x) running locally
+- [MySQL Connector/J](https://dev.mysql.com/downloads/connector/j/) jar
 
-## How the system works
-- **Citizen flow**: Register → Login → "File New Complaint" → fill crime type, title, description, incident date, location, evidence notes → submit. The complaint starts with status `PENDING`. Citizens can double-click any complaint to see full details and the investigation history log, but cannot edit status themselves.
-- **Admin flow**: Login with the seeded Admin account → "All Complaints" tab shows every complaint in the system → select one and click "Assign Investigator" to pick from active investigators (status becomes `ASSIGNED`) → "Investigators" tab lets the Admin create new investigator accounts → "Dashboard Stats" tab shows a live count of complaints per status.
-- **Investigator flow**: Login with credentials given by Admin → sees only complaints assigned to them → double-click a complaint to view full details, then choose a new status (`UNDER_INVESTIGATION`, `RESOLVED`, `CLOSED`, `REJECTED`, etc.) and write a mandatory remark — this is saved permanently in the `complaint_updates` audit trail, which the citizen and admin can also see.
+### 1. Clone the repository
+```bash
+git clone https://github.com/BuiltbyRajalakshmi/Cybercrime-complaint-management-system.git
+cd Cybercrime-complaint-management-system
+```
 
-## Business rules enforced in code
-- A citizen cannot self-assign an investigator or change a complaint's status — only Admin/Investigator screens expose those actions.
-- Every status change is required to include a remark and is permanently logged in `complaint_updates` (full audit trail, nothing is overwritten).
-- Assigning an investigator automatically advances status from `PENDING` to `ASSIGNED` and timestamps it.
-- Marking a complaint `RESOLVED`, `CLOSED`, or `REJECTED` automatically timestamps `closed_date`.
-- Passwords are never stored in plain text — they are SHA-256 hashed in `PasswordUtil.java` before being saved or compared.
-- Duplicate citizen/investigator emails are rejected at the database+code level (UNIQUE constraint + an application-level check).
+### 2. Set up the database
+Run the script in MySQL Workbench or the CLI:
+```bash
+mysql -u root -p < database/schema.sql
+```
+> ⚠️ The script starts with `DROP DATABASE IF EXISTS cybercrime_db;` — it will wipe any existing database with that name.
 
-## Extending this project
-Ideas if you need to expand it for a college submission: add file upload for real evidence (store path + copy file into an `evidence/` folder), add email/SMS notifications on status change, add a JFreeChart pie chart on the stats tab, add password reset via OTP, or convert the UI to a JSP/Servlet web app reusing the same `dao` and `model` packages (they have zero dependency on Swing).
+### 3. Add the JDBC driver
+Download `mysql-connector-j-x.x.x.jar` and place it in the `lib/` folder.
+
+### 4. Configure the database connection
+Edit `src/com/cybercrime/util/DBConnection.java`:
+```java
+private static final String DB_URL = "jdbc:mysql://localhost:3306/cybercrime_db?useSSL=false&serverTimezone=UTC";
+private static final String DB_USER = "root";
+private static final String DB_PASSWORD = "your_mysql_password";
+```
+> 🔒 Don't commit your real password to GitHub. Keep the placeholder in the repo and change it only locally.
+
+### 5. Run
+
+**In Eclipse:**
+1. *File → New → Java Project*, name it `CyberCrimeComplaintSystem`, untick *Use default location*, and point to this folder.
+2. *Right-click project → Build Path → Configure Build Path → Libraries → Add JARs*, and select the connector jar from `lib/`.
+3. Right-click `Main.java` → *Run As → Java Application*.
+
+**From the command line (Linux/macOS):**
+```bash
+mkdir -p out
+javac -cp "lib/*" -d out $(find src -name "*.java")
+java -cp "out:lib/*" com.cybercrime.Main
+```
+On Windows, use `;` instead of `:` in the classpath, and compile with `javac -cp "lib/*" -d out src\com\cybercrime\*.java src\com\cybercrime\*\*.java`.
+
+---
+
+## 🔑 Default Login Credentials
+
+Created by `schema.sql` for testing:
+
+| Role | Email | Password |
+|------|-------|----------|
+| Admin | `admin@cybercell.gov.in` | `Admin@123` |
+| Investigator | `investigator@cybercell.gov.in` | `Invest@123` |
+
+Citizens register themselves from the login screen. **Change these passwords before any real use.**
+
+---
+
+## 🔄 How It Works
+
+- **Citizen:** Register → Login → *File New Complaint* (crime type, title, description, incident date, location, evidence notes). The complaint starts as `PENDING`. Double-click a complaint to see details and the investigation history.
+- **Admin:** *All Complaints* tab → select a complaint → *Assign Investigator* (status becomes `ASSIGNED`). The *Investigators* tab creates new investigator accounts, and *Dashboard Stats* shows live counts per status.
+- **Investigator:** Sees only assigned complaints → opens one → chooses a new status and writes a remark. The change is saved to the audit trail visible to the citizen and admin.
+
+---
+
+## 📐 Business Rules
+
+- Citizens cannot assign investigators or change complaint status.
+- Every status change requires a remark and is logged permanently in `complaint_updates`.
+- Assigning an investigator moves the status from `PENDING` to `ASSIGNED` and timestamps it.
+- `RESOLVED`, `CLOSED`, or `REJECTED` automatically sets `closed_date`.
+- Passwords are stored as SHA-256 hashes, never as plain text.
+- Duplicate emails are rejected by both a `UNIQUE` constraint and an application-level check.
+
+---
+
+## 🗄️ Database Schema
+
+| Table | Purpose |
+|-------|---------|
+| `users` | All accounts (Citizen, Investigator, Admin) with role and active flag |
+| `complaints` | One row per complaint, with status, priority, and assigned investigator |
+| `complaint_updates` | Audit log of every status change and remark |
+
+---
+
+## ⚠️ Known Limitations
+
+- Passwords use unsalted SHA-256, which is fine for a demo or academic project but not for production. Use BCrypt or Argon2 for real deployments.
+- DB credentials are hardcoded in `DBConnection.java`. Consider environment variables or a config file.
+- Evidence is stored as text notes only; there is no file upload.
+
+---
+
+## 🔮 Future Improvements
+
+- Real evidence file uploads
+- Email/SMS notifications on status change
+- Charts on the stats tab (e.g., JFreeChart)
+- Password reset via OTP
+- Web version (JSP/Servlet) reusing the `dao` and `model` packages
+
+---
+
+## 📄 License
+
+Add a license of your choice (e.g., [MIT](https://choosealicense.com/licenses/mit/)).
+
+## 👤 Author
+
+**Rajalakshmi** — [GitHub](https://github.com/BuiltbyRajalakshmi)
